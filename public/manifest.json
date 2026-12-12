@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "StarMate",
+  "version": "1.0.0",
+  "description": "在原生侧边栏搜索公开 GitHub Stars，与 AI 对话。",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.github.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "action": {
+    "default_title": "打开 StarMate"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "icons": {
+    "128": "star.png"
+  }
+}
