@@ -87,6 +87,11 @@ Enter 发送，Shift + Enter 换行。发送后问题立即出现在对话里。
 - 未授权时进行 AI 问答，插件会询问是否允许把问题、最近最多 6 条有效消息以及最多 100 条公开仓库摘要发往所选网关。单独展示的推理字段不会作为历史消息再次发送。网关可能向上游转发请求。请勿在问题中粘贴凭据。
 - 「测试连接」发送一条简短的测试问题，「获取模型列表」访问配置服务的模型接口。StarMate 没有中转服务器，无需读取 GitHub Cookie。
 
+## 更新记录
+
+- [v1.2.0](https://github.com/Haven-Lv/StarMate/releases/tag/v1.2.0) 固定解压版 ID，提供迁移包、备份合并、授权管理和更新检查。
+- [v1.1.0](https://github.com/Haven-Lv/StarMate/releases/tag/v1.1.0) 发送即显示，支持流式回复、思考折叠和项目链接。
+
 ## 开发与测试
 
 基于 Manifest V3、React、TypeScript、Vite 和 IndexedDB。使用 Node.js 22。
