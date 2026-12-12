@@ -18,3 +18,14 @@ body{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif}nav 
 .site{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin:0 0 10px;overflow-wrap:anywhere}
 article a:not(.repo){text-underline-offset:3px;overflow-wrap:anywhere}
 article a svg{vertical-align:middle}
+
+dialog{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(360px,92vw);box-shadow:0 14px 60px #0003}
+dialog::backdrop{background:#051b1b88}
+dialog button{justify-content:center;margin-top:8px;width:100%}
+dialog h2,.tools h2{margin:6px 0}
+.tools{border-block:1px solid var(--line);padding-block:10px;margin:14px 0}
+.tools h2{font-size:15px}.tools small{display:block}
+.tools input[type=checkbox]{width:auto;accent-color:var(--accent);margin-right:8px}
+.preview{margin:6px 0;padding:12px;background:var(--wash);border-radius:10px}
+.preview code,dialog code{overflow-wrap:anywhere}
+.release{padding:6px 16px;background:var(--wash);font-weight:600}

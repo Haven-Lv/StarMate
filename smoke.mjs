@@ -39,6 +39,8 @@ try{
  await p.locator('textarea').fill('分析我的项目')
  await p.locator('textarea').press('Enter')
  await p.getByText('分析我的项目',{exact:true}).waitFor()
+ await p.getByText('记住此账号和网关，不再提示').click()
+ await p.waitForFunction(async()=>!!(await chrome.storage.local.get('approval')).approval)
  for(let i=0;!live&&i<100;i++)await new Promise(r=>setTimeout(r,50))
  assert(live)
  assert.equal(body.stream,true)
