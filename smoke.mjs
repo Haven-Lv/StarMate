@@ -11,7 +11,16 @@ try{
  const id=new URL(w.url()).host
  await p.setViewportSize({width:360,height:740})
  await p.route('https://api.github.com/**',r=>r.fulfill({json:[{starred_at:'2026-01-01',repo:{id:1,full_name:'demo/alpha',language:'Go',stargazers_count:12}}]}))
- await p.route('http://127.0.0.1:3425/**',r=>r.fulfill({json:{choices:[{message:{content:'示例回答'}}]}}))
+ let calls=0
+ await p.route('http://127.0.0.1:3425/**',r=>{
+   calls++
+   const body=r.request().postDataJSON()
+   assert.equal(body.stream,false)
+   assert.equal(body.tools,undefined)
+   assert.equal(body.max_tokens,8192)
+   if(calls===2)return r.fulfill({status:429,body:'limit'})
+   return r.fulfill({json:{choices:[{message:{content:calls===1?'**demo/alpha** 是一个 Go 项目。':'已恢复对话。'}}]}})
+ })
  p.on('dialog',d=>d.accept())
  await p.goto('chrome-extension://'+id+'/index.html')
  await p.getByPlaceholder('octocat').fill('demo')
@@ -20,10 +29,22 @@ try{
  await p.screenshot({path:'home.png'})
  await p.getByText('查看我的列表').click()
  await p.getByText('demo/alpha').waitFor()
+ assert.equal(calls,0)
  await p.locator('textarea').fill('分析我的项目')
  await p.locator('textarea').press('Enter')
- await p.getByText('示例回答').waitFor()
+ await p.getByText('是一个 Go 项目。',{exact:false}).waitFor()
  await p.reload()
- await p.getByText('示例回答').waitFor()
+ await p.getByText('是一个 Go 项目。',{exact:false}).waitFor()
+ await p.mouse.move(1,1)
+ await p.screenshot({path:'panel.png'})
+ await p.emulateMedia({colorScheme:'dark'})
+ await p.screenshot({path:'dark.png'})
+ await p.locator('textarea').fill('继续介绍')
+ await p.locator('textarea').press('Enter')
+ await p.getByText(/HTTP 429/).waitFor()
+ await p.locator('textarea').fill('再试一次')
+ await p.locator('textarea').press('Enter')
+ await p.getByText('已恢复对话。').waitFor()
+ assert.equal(calls,3)
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
-}finally{await p.screenshot({path:'panel.png'});await ctx.close()}
+}finally{await p.screenshot({path:'end.png'});await ctx.close()}

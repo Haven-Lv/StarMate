@@ -89,11 +89,11 @@ function App({initial,secret}:{initial:Data,secret:string}){
  const chat=view==='chat'
  return <>
  <header><img width="29" src="star.png"/><b>StarMate</b>
- {button(t('历史对话','History'),<History/>,()=>nav(view==='history'?(lib?'chat':'setup'):'history'))}
+ {button(t('历史对话','History'),<History/>,()=>nav(lib&&view!=='history'?'history':lib?'chat':'setup'))}
  {button(t('新对话','New chat'),<Plus/>,()=>{save({threads:[blank(),...threads.filter(x=>x.msgs.length)]});Q('');nav(lib?'chat':'setup')})}
  {button(t('设置','Settings'),<Settings2/>,()=>{D(cfg);K(savedKey);M([]);nav(view==='settings'&&lib?'chat':'settings')})}</header>
  {lib&&<nav><button disabled={!!busy} onClick={()=>nav(chat?'list':'chat')}>{chat?<LibraryBig/>:<MessagesSquare/>} {chat?'@'+lib.user:t('返回对话','Chat')} · {items.length} <Star size={13}/></button>
- <small title={new Date(lib.time).toLocaleString()}>{new Date(lib.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small>
+ <small title={t('上次同步 ','Last sync ')+new Date(lib.time).toLocaleString()}>{new Date(lib.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small>
  {button(t('同步','Sync'),<RefreshCw/>,()=>{sync(lib.user)})}</nav>}
  <main>
  {view==='setup'&&<section><Orbit className="orbit"/><h1>{t('从你的星标开始','Explore your stars')}</h1><p>{t('输入 GitHub 用户名即可同步公开收藏。无需 Token，不会修改 GitHub 页面或数据。','Sync public stars with a username. Read only, no token.')}</p></section>}
@@ -108,7 +108,7 @@ function App({initial,secret}:{initial:Data,secret:string}){
  <label>API Key · {t('可选，仅本次浏览器会话','Optional, session only')}<input autoComplete="off" type="password" value={key} onChange={e=>K(e.target.value.trim())}/></label>
  <label>{t('模型','Model')}<input value={draft.model} onChange={e=>D({...draft,model:e.target.value.trim()})}/></label>
  <button onClick={()=>config('models')}>{t('获取模型列表','Fetch models')}</button>
- {!!models.length&&<select aria-label="Models" value={draft.model} onChange={e=>D({...draft,model:e.target.value})}><option value="">—</option>{models.map(x=><option key={x}>{x}</option>)}</select>}
+ {!!models.length&&<select aria-label="Models" value={models.includes(draft.model)?draft.model:""} onChange={e=>D({...draft,model:e.target.value})}><option value="">—</option>{models.map(x=><option key={x}>{x}</option>)}</select>}
  <label>{t('协议','Protocol')}<select value={draft.api} onChange={e=>D({...draft,api:e.target.value})}><option value="chat">Chat Completions</option><option value="responses">Responses API</option></select></label>
  <label>{t('响应模式','Mode')}<select value={draft.mode} onChange={e=>D({...draft,mode:e.target.value})}><option value="auto">{t('自动 · 本地优先 JSON','Auto')}</option><option value="json">JSON</option><option value="stream">SSE</option></select></label>
  <label>{t('输出上限','Output tokens')}<input type="number" value={draft.limit} onChange={e=>D({...draft,limit:+e.target.value})}/></label>
@@ -119,16 +119,16 @@ function App({initial,secret}:{initial:Data,secret:string}){
  {chat&&lib&&<>
  {!msgs.length&&!busy&&<section><Orbit className="orbit"/><h1>{t('想找哪个项目？','Find a project')}</h1><p>{t('先在本机查收藏，复杂问题再交给 AI。','Search locally or ask AI for a closer look.')}</p>
  {[[<Clock3/>,t('最近收藏的 5 个仓库','5 latest stars'),'最近收藏的5个仓库'],[<LibraryBig/>,t('查看我的列表','My stars'),'查看我的列表'],[<Search/>,t('搜索 AI 项目','Search AI'),'搜索 AI']].map(([icon,title,prompt])=><button className="row" key={String(title)} onClick={()=>ask(String(prompt))}>{icon}{title}<ChevronRight/></button>)}</section>}
- {msgs.map((m,i)=><article className={m.role} key={i}>{m.role==='user'?m.content:<><small>{m.error?t('未完成','Failed'):m.names&&local(items,msgs[i-1]?.content||'')?t('本地查询','Local'):'StarMate'}</small>
+ {msgs.map((m,i)=><article className={m.role} key={i}>{m.role==='user'?m.content:<><small>{m.error?t('未完成','Failed'):m.local?t('本地查询','Local'):'StarMate'}</small>
  <Markdown remarkPlugins={[gfm]} components={{img:()=>null,a:({href,children})=>href?.startsWith('https://github.com/')?<a href={href} target="_blank" rel="noreferrer">{children}</a>:<>{children}</>}}>{m.content}</Markdown>
- {m.names?.length&&local(items,msgs[i-1]?.content||'')?<Cards list={items.filter(r=>m.names!.includes(r.name))}/>:null}
+ {m.names?.length&&m.local?<Cards list={items.filter(r=>m.names!.includes(r.name))}/>:null}
  {i===msgs.length-1&&!busy&&<button onClick={()=>{Q(msgs[i-1].content)}}><RefreshCw/>{t('再次提问','Ask again')}</button>}</>}</article>)}
  {busy&&<article>{stream||busy+'…'}</article>}
  <div ref={bottom}/></>}
  </main>
  {(note||(!chat&&busy))&&<aside role="status">{note||busy}{busy&&<button onClick={()=>abort.current?.abort()}><Square/></button>}</aside>}
  {chat&&lib&&<footer><div className="composer"><textarea rows={2} maxLength={8000} placeholder={t('问问我的 Stars…','Ask about your stars…')} value={q} onChange={e=>Q(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();ask(q)}}}/>
- <div><small>{cfg.model}</small><button className="primary" disabled={!busy&&!q.trim()} aria-label={busy?'Stop':'Send'} onClick={()=>busy?abort.current?.abort():ask(q)}>{busy?<Square/>:<ArrowUp/>}</button></div></div></footer>}
+ <div><small title={cfg.base}>{cfg.model}</small><button className="primary" disabled={!busy&&!q.trim()} aria-label={busy?'Stop':'Send'} onClick={()=>busy?abort.current?.abort():ask(q)}>{busy?<Square/>:<ArrowUp/>}</button></div></div></footer>}
  </>
 }
 Promise.all([db.table('cache').get(1),chrome.storage.session.get(['secret','origin'])]).then(([data,s])=>createRoot(document.getElementById('root')!).render(<App initial={data||seed} secret={data&&s.origin===data.cfg.base?s.secret||'':''}/>)).catch(()=>{document.body.textContent='无法打开本地数据库，请检查浏览器存储权限。'})

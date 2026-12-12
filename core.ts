@@ -1,7 +1,7 @@
 export type Repo={name:string,desc:string,lang:string,topics:string[],date:string,stars:number}
 export type Library={user:string,items:Repo[],time:number}
 export type Config={base:string,model:string,api:string,mode:string,limit:number}
-export type Msg={role:'user'|'assistant',content:string,names?:string[],error?:boolean}
+export type Msg={role:'user'|'assistant',content:string,names?:string[],error?:boolean,local?:boolean}
 export const defaults:Config={base:'http://127.0.0.1:3425/v1',model:'auto/glm-5.3-flash',api:'chat',mode:'auto',limit:8192}
 export function endpoint(base:string){
  const u=new URL(base.trim())
@@ -30,9 +30,9 @@ export function search(items:Repo[],q:string){
  return items.filter(r=>words.every(w=>[r.name,r.lang,r.desc,...r.topics].join(' ').toLowerCase().includes(w)))
 }
 export function local(items:Repo[],q:string):Msg|null{
- const answer=(content:string,rows?:Repo[]):Msg=>({role:'assistant',content,names:rows?.map(r=>r.name)})
+ const answer=(content:string,rows?:Repo[]):Msg=>({role:'assistant',content,local:true,names:rows?.map(r=>r.name)})
  if(/^(?:how many (?:stars|repositories)|star count)\??$/i.test(q))return answer(items.length+" public stars")
- if(/(仓库|收藏|星标|stars?)/i.test(q)&&/(总数|一共|多少)/.test(q)&&!/(相关|语言|最近|哪些|分类|分析|推荐|包含|关于|[a-z]{2,}(?<!stars)(?<!star))/i.test(q))return answer('当前同步了 **'+items.length+'** 个公开星标仓库。')
+ if(/(仓库|收藏|星标|stars?)/i.test(q)&&/(总数|多少|总计)/.test(q)&&!/(相关|语言|最近|哪些|分类|分析|推荐|包含|关于|今年|上月|本月|归档|开源|中文|前端|后端|[a-z]{2,})/i.test(q.replace(/stars?/ig,'')))return answer('当前同步了 **'+items.length+'** 个公开星标仓库。')
  if(/^(?:show )?my stars$/i.test(q))return answer('Public stars · '+items.length,items)
  if(/^(查看|展示|列出|打开)?(我的)?(全部)?(星标|收藏|仓库|Stars?)?(列表|清单)$/.test(q))return answer('公开星标 · '+items.length+' 个',items)
  if(/^(查看|列出|显示|看看)?(我的|我)?(最近|最新)(收藏|星标|加星|star|的|了|仓库|[0-9]|个|条|\s|[？?。])*$/i.test(q)){
