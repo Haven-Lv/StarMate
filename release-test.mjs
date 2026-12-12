@@ -62,7 +62,7 @@ await open(process.cwd()+'/dist','new',async(p,id,w)=>{
  await w.evaluate(()=>{
   globalThis.fetch=async url=>{
    if(url!=='https://api.github.com/repos/Haven-Lv/StarMate/releases/latest')throw Error('unexpected URL')
-   return Response.json({tag_name:'v1.3.0'})
+   return Response.json({tag_name:'v'+(Number(chrome.runtime.getManifest().version.split('.')[0])+1)+'.0.0'})
   }
  })
  await p.getByText('立即检查').click()

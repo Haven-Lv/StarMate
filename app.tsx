@@ -98,7 +98,15 @@ function App({initial,secret}:{initial:Data,secret:string}){
   run(t('同步中','Syncing'),async signal=>{
    const l=await syncStars(name,AbortSignal.any([signal,AbortSignal.timeout(90000)]))
    const same=l.user.toLowerCase()===lib?.user.toLowerCase()
-   if(lib&&!same&&!confirm(t('切换账户将清空本机旧对话，继续吗？','Replace local chats with the new account?')))return
+   if(lib&&!same){
+    const dialog=document.querySelector<HTMLDialogElement>('#switch-user')!
+    dialog.returnValue=''
+    const ok=await new Promise<boolean>(resolve=>{
+     dialog.addEventListener('close',()=>resolve(dialog.returnValue==='yes'),{once:true})
+     dialog.showModal()
+    })
+    if(!ok)return
+   }
    if(!same)await revoke()
    save({lib:l,threads:same?threads:[blank()]});U(l.user);F('');Q('');nav('chat')
   })
@@ -162,6 +170,11 @@ function App({initial,secret}:{initial:Data,secret:string}){
  const chat=view==='chat'
  return <>
  <Consent data={data}/>
+ <dialog id="switch-user"><form method="dialog">
+ <h2>{t('切换账号会清空本机旧对话，继续吗？','Replace local chats with the new account?')}</h2>
+ <button value="cancel">{t('取消','Cancel')}</button>
+ <button value="yes">{t('确认切换','Switch account')}</button>
+ </form></dialog>
  <header><img width="29" src="star.png"/><b>StarMate</b>
  {button(t('历史对话','History'),<History/>,()=>nav(lib&&view!=='history'?'history':lib?'chat':'setup'))}
  {button(t('新对话','New chat'),<Plus/>,()=>{save({threads:[blank(),...threads.filter(x=>x.msgs.length)]});Q('');nav(lib?'chat':'setup')})}
