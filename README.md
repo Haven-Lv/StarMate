@@ -9,14 +9,39 @@
   <img src="docs/chat.png" width="310" alt="带思考折叠区和网页链接的 AI 回复">
 </p>
 
+## 1.0 / 1.1 用户请先迁移
+
+**先不要卸载旧版，也不要用正式版覆盖旧目录。** 旧版没有固定 ID，两个 StarMate 图标可能分别保存着不同的聊天记录。新 ID 无法读取其他扩展的数据库，复制插件文件夹也不能备份浏览器中的聊天记录。
+
+| 下载文件 | 用途 |
+| --- | --- |
+| [StarMate-v1.2.0.zip](https://github.com/Haven-Lv/StarMate/releases/download/v1.2.0/StarMate-v1.2.0.zip) | 日常使用的正式版 |
+| [StarMate-Migration-v1.2.0.zip](https://github.com/Haven-Lv/StarMate/releases/download/v1.2.0/StarMate-Migration-v1.2.0.zip) | 仅用于在旧 ID 下导出数据 |
+| [SHA256SUMS.txt](https://github.com/Haven-Lv/StarMate/releases/download/v1.2.0/SHA256SUMS.txt) | 校验以上两个压缩包 |
+
+1. 在原浏览器、原个人资料下打开扩展管理页。记下旧扩展 ID 和「详细信息」中显示的实际加载路径。若有两份，先停用一份，逐一操作。
+2. 关闭旧侧栏。备份旧版程序目录，将 **Migration 包内的文件**覆盖到实际加载目录的同一层。点击原卡片的「重新加载」，确认 ID 没变。不要把迁移 ZIP 拖入浏览器，不要点击「加载解压缩的扩展」新增迁移副本。
+3. 打开侧栏，进入「设置 → 备份与迁移 → 导出备份」，妥善保存 JSON。若旧记录为空，先核对加载路径、ID 和浏览器个人资料。若有多个旧 ID，分别导出，并保留全部文件。
+4. 将**正式版**解压到独立目录并加载。首次打开可直接选择「设置与导入备份」。选择 JSON，核对账号和数量，按需勾选「同时导入上方网关配置和语言」，点击「确认合并」。逐份导入同一账号的备份。
+5. 核对历史对话、星标和模型设置，按需重新填写 API Key。远端服务请在设置页再次保存以授予域名权限。确认成功后再考虑移除旧版。
+
+1.2.0 正式版解压安装时的固定 ID 为 `jbighmjcklpmiafecbkdbhlfmheomplh`。该 ID 由清单公钥确定，不能把旧版的随机 ID 自动转成新 ID。后续更新请保留原安装目录和个人资料，先导出备份，再用正式版覆盖文件并重新加载。商店发行版的 ID 可能不同。
+
+## 备份与授权
+
+- 导出的是明文 JSON，包含已保存的配置、仓库快照、聊天与思考内容。请不要公开分享。API 密钥和授权记录不随备份迁移，手动粘贴到聊天里的敏感信息仍会随聊天导出。
+- 只导入可信来源的 StarMate 备份，单文件上限 100 MB。同一账号保留较新的仓库快照、合并对话、跳过内容完全相同的对话。不同账号不能直接合并。默认保留本机网关配置。导入后会重置会话密钥和 AI 授权。
+- AI 对话首次发送时可选择仅本次浏览器会话、记住账号与网关地址或取消。长期授权保存在本机。切换账号、更改网关地址、导入备份或在设置中点击「撤销授权」后需重新确认。
+- 每天通过 GitHub Releases API 检查一次最新稳定版，发现更新时显示工具栏标记和下载入口。可以在设置里关闭或手动检查。检查请求不上传收藏与聊天，插件不会自行替换本地程序文件。
+
 ## 快速安装
 
-1. 在 [Releases](https://github.com/Haven-Lv/StarMate/releases/latest) 下载 **StarMate-v1.1.0.zip**，不要下载 GitHub 自动生成的 Source code。
+1. 在 [Releases](https://github.com/Haven-Lv/StarMate/releases/latest) 下载 **StarMate-v1.2.0.zip**，不要下载 GitHub 自动生成的 Source code。
 2. 把 ZIP 解压到固定目录。打开 `edge://extensions/` 或 `chrome://extensions/`，启用开发人员模式。
 3. 选择「加载解压缩的扩展」，选中直接包含 `manifest.json` 的文件夹。点击浏览器工具栏的 StarMate 图标打开侧栏。
 4. 输入 GitHub 用户名，点击「同步公开 Stars」。公开收藏无需 GitHub Token。
 
-**从旧版本升级**时先备份旧目录，然后将新版文件放到原路径，在扩展管理页点「重新加载」。保持路径和扩展 ID 不变，避免卸载时丢失历史。若其他扩展接管了 Stars 页面，请单独停用它们。
+若其他扩展接管了 Stars 页面，请单独停用它们。
 
 ## 如何使用
 
@@ -59,7 +84,7 @@ Enter 发送，Shift + Enter 换行。发送后问题立即出现在对话里。
 
 - 用户名和公开星标资料来自 GitHub REST API。匿名请求受 GitHub 限流影响，同步失败时保留上次成功的快照。
 - 仓库缓存、对话、服务返回的思考和设置存在本机扩展存储中。切换 GitHub 用户前会确认是否替换本机对话。卸载会清除数据。
-- 首次进行 AI 问答时，插件会询问是否允许把问题、最近最多 6 条有效消息以及最多 100 条公开仓库摘要发往所选网关。单独展示的推理字段不会作为历史消息再次发送。网关可能向上游转发请求。请勿在问题中粘贴凭据。
+- 未授权时进行 AI 问答，插件会询问是否允许把问题、最近最多 6 条有效消息以及最多 100 条公开仓库摘要发往所选网关。单独展示的推理字段不会作为历史消息再次发送。网关可能向上游转发请求。请勿在问题中粘贴凭据。
 - 「测试连接」发送一条简短的测试问题，「获取模型列表」访问配置服务的模型接口。StarMate 没有中转服务器，无需读取 GitHub Cookie。
 
 ## 开发与测试
@@ -74,6 +99,9 @@ python -m pip install pillow
 python icon.py
 npx playwright install chromium
 node smoke.mjs
+cp -r dist migration
+jq 'del(.key)' dist/manifest.json > migration/manifest.json
+node release-test.mjs
 ```
 
 Linux 无桌面环境可用 `xvfb-run -a node smoke.mjs`。浏览器测试会占用测试机的本地 3425 端口，请在独立环境运行。GitHub Actions 使用模拟 GitHub 数据和本地分段响应服务，验证真实 Chromium 扩展页中的消息顺序、增量渲染、历史恢复和错误处理。加载目录为 `dist/`。

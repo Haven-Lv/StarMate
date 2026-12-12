@@ -20,7 +20,7 @@ async function open(dir,profile,fn){
   await p.setViewportSize({width:380,height:760})
   await p.goto('chrome-extension://'+id+'/index.html')
   await p.getByTitle('设置',{exact:true}).waitFor()
-  await fn(p,id)
+  await fn(p,id,w)
  }finally{await ctx.close()}
 }
 let json
@@ -38,12 +38,14 @@ await open(legacy,'old',async(p,id)=>{
  await p.reload()
  await p.getByText('legacy reply').waitFor()
  await p.getByText('前往备份与迁移').click()
- const download=p.waitForEvent('download')
- await p.getByText('导出备份').click()
- json=await readFile(await (await download).path())
+ const [download]=await Promise.all([
+  p.waitForEvent('download'),
+  p.getByRole('button',{name:'导出备份',exact:true}).click()
+ ])
+ json=await readFile(await download.path())
  assert(!json.toString().includes('test-secret'))
 })
-await open(process.cwd()+'/dist','new',async(p,id)=>{
+await open(process.cwd()+'/dist','new',async(p,id,w)=>{
  assert.equal(id,stable)
  await p.getByTitle('设置',{exact:true}).click()
  await p.locator('input[type=file]').setInputFiles({name:'old.json',mimeType:'application/json',buffer:json})
@@ -57,7 +59,17 @@ await open(process.cwd()+'/dist','new',async(p,id)=>{
  await p.screenshot({path:'consent.png'})
  await p.getByText('取消',{exact:true}).click()
  await p.getByTitle('设置',{exact:true}).click()
+ await w.evaluate(()=>{
+  globalThis.fetch=async url=>{
+   if(url!=='https://api.github.com/repos/Haven-Lv/StarMate/releases/latest')throw Error('unexpected URL')
+   return Response.json({tag_name:'v1.3.0'})
+  }
+ })
+ await p.getByText('立即检查').click()
+ await p.locator('a.release').waitFor()
+ assert.equal(await p.locator('a.release').getAttribute('href'),'https://github.com/Haven-Lv/StarMate/releases/latest')
  await p.getByLabel('每天检查 GitHub 新版本').uncheck()
+ await p.waitForFunction(async()=>!(await chrome.alarms.get('release-check')))
  await p.getByText('撤销授权').click()
  await p.getByText('已撤销授权').waitFor()
  await p.screenshot({path:'backup.png'})
