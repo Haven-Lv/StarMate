@@ -26,7 +26,10 @@ async function schedule(immediate){
  if(!await chrome.alarms.get(alarm))await chrome.alarms.create(alarm,{periodInMinutes:1440})
  if(immediate&&(!checked||Date.now()-checked>=86400000))await refresh()
 }
-chrome.runtime.onInstalled.addListener(()=>schedule(true))
+chrome.runtime.onInstalled.addListener(async()=>{
+ await chrome.storage.local.remove(['latest','checked'])
+ await schedule(true)
+})
 chrome.runtime.onStartup.addListener(()=>schedule(true))
 chrome.alarms.onAlarm.addListener(async a=>{
  if(a.name===alarm&&(await chrome.storage.local.get('automatic')).automatic!==false)await refresh()

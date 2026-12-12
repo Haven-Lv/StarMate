@@ -84,7 +84,14 @@ export function Tools({data,restore,notify}:{data:Data,restore:(v:Data)=>Promise
  <small>{state.approval?(en?'Remembered':'已记住授权'):state.session?(en?'Session only':'已允许本次会话'):(en?'Ask before sending':'发送前询问')}</small>
  <button onClick={()=>action(async()=>{await revoke();notify(en?'Revoked':'已撤销授权')})}>{en?'Revoke':'撤销授权'}</button>
  {!legacy&&<><h2>StarMate {manifest.version}</h2>
- <label><input type="checkbox" checked={state.automatic!==false} onChange={e=>chrome.storage.local.set({automatic:e.target.checked})}/>{en?'Check GitHub daily':'每天检查 GitHub 新版本'}</label>
+ <label><input type="checkbox" checked={state.automatic!==false} onChange={e=>{
+  const automatic=e.target.checked
+  set(prev=>({...prev,automatic}))
+  chrome.storage.local.set({automatic}).catch(()=>{
+   set(prev=>({...prev,automatic:!automatic}))
+   notify(en?'Could not save preference':'无法保存更新偏好')
+  })
+ }}/>{en?'Check GitHub daily':'每天检查 GitHub 新版本'}</label>
  <small>{state.checked?new Date(state.checked).toLocaleString():'—'}</small>
  <button onClick={()=>action(async()=>{
   const r=await chrome.runtime.sendMessage({type:'check-update'})
