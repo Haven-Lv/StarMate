@@ -57,7 +57,7 @@ await open(process.cwd()+'/dist','new',async(p,id,w)=>{
  await p.locator('textarea').press('Enter')
  await p.getByText('记住此账号和网关，不再提示').waitFor()
  await p.screenshot({path:'consent.png'})
- await p.getByText('取消',{exact:true}).click()
+ await p.locator('#consent').getByText('取消',{exact:true}).click()
  await p.getByTitle('设置',{exact:true}).click()
  await w.evaluate(()=>{
   globalThis.fetch=async url=>{
