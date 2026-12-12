@@ -4,6 +4,7 @@ const dir=process.cwd()+'/dist'
 const ctx=await chromium.launchPersistentContext('',{channel:'chromium',headless:false,args:['--disable-extensions-except='+dir,'--load-extension='+dir]})
 const p=await ctx.newPage()
 p.setDefaultTimeout(12000)
+p.on('console',m=>console.log(m.type(),m.text().slice(0,150)))
 p.on('pageerror',e=>console.log(e.message))
 try{
  const w=ctx.serviceWorkers()[0]||await ctx.waitForEvent('serviceworker')

@@ -31,7 +31,9 @@ export function search(items:Repo[],q:string){
 }
 export function local(items:Repo[],q:string):Msg|null{
  const answer=(content:string,rows?:Repo[]):Msg=>({role:'assistant',content,names:rows?.map(r=>r.name)})
+ if(/^(?:how many (?:stars|repositories)|star count)\??$/i.test(q))return answer(items.length+" public stars")
  if(/(仓库|收藏|星标|stars?)/i.test(q)&&/(总数|一共|多少)/.test(q)&&!/(相关|语言|最近|哪些|分类|分析|推荐|包含|关于|[a-z]{2,}(?<!stars)(?<!star))/i.test(q))return answer('当前同步了 **'+items.length+'** 个公开星标仓库。')
+ if(/^(?:show )?my stars$/i.test(q))return answer('Public stars · '+items.length,items)
  if(/^(查看|展示|列出|打开)?(我的)?(全部)?(星标|收藏|仓库|Stars?)?(列表|清单)$/.test(q))return answer('公开星标 · '+items.length+' 个',items)
  if(/^(查看|列出|显示|看看)?(我的|我)?(最近|最新)(收藏|星标|加星|star|的|了|仓库|[0-9]|个|条|\s|[？?。])*$/i.test(q)){
   const n=Math.min(100,Number(q.match(/\d+/)?.[0]||10))
@@ -95,7 +97,7 @@ async function parse(res:Response,onText:(s:string)=>void){
  if(!done)throw new FormatError('流式响应未正常结束')
  return out.trim()
 }
-export async function request(c:Config,key:string,signal:AbortSignal,messages:Msg[]|null,onText=(s:string)=>{}):Promise<string>{
+export async function request(c:Config,key:string,signal:AbortSignal,messages:{role:string,content:string}[]|null,onText=(s:string)=>{}):Promise<string>{
  const base=endpoint(c.base)
  const headers:Record<string,string>={'Content-Type':'application/json'}
  if(key)headers.Authorization='Bearer '+key
