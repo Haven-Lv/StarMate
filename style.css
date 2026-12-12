@@ -29,3 +29,5 @@ dialog h2,.tools h2{margin:6px 0}
 .preview{margin:6px 0;padding:12px;background:var(--wash);border-radius:10px}
 .preview code,dialog code{overflow-wrap:anywhere}
 .release{padding:6px 16px;background:var(--wash);font-weight:600}
+
+.web-prefs input[type=checkbox]{width:auto;accent-color:var(--accent);margin-right:7px}.web-prefs input[type=range]{padding:0;accent-color:var(--accent)}

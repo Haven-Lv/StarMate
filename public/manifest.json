@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "StarMate",
-  "version": "1.2.0",
-  "description": "在原生侧边栏搜索公开 GitHub Stars，与 AI 对话。",
+  "version": "1.3.0",
+  "description": "GitHub Stars 网页悬浮助手和浏览器原生侧栏，共享收藏、设置与 AI 对话。",
   "permissions": [
     "sidePanel",
     "storage",
@@ -29,5 +29,34 @@
   "icons": {
     "128": "star.png"
   },
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8zdWmSfmMa6bgG4OFZdT0KxjBgWH8rzXSacgkS61MGzb3hwltGo6V4ub2kJFutqvujLybX3A6onnLgcH2pL2uydCb2h1lYj70Xcxo+l58RoQ0++AM8gAHVaJQEMctiEJa2HJellju/OKl3k1lK3qqHIjGyz4mm1Rx9ArYznkrdwLdFwKOEbJWe/exI6dDnlb2+rJHAY//8Ww/Y4/Z5hb7940eE/7KL/5wQ0pN67QfJrUsCLyTpfMfI6TOcnMhe5VFVTN7S9GKzDiZspsJE7gvlOIfvpG52+Ke2WkyLaenEZKzYgkwO8UwURIthj39J+5DBYf6WMqXSK/pyPbAe4/QIDAQAB"
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8zdWmSfmMa6bgG4OFZdT0KxjBgWH8rzXSacgkS61MGzb3hwltGo6V4ub2kJFutqvujLybX3A6onnLgcH2pL2uydCb2h1lYj70Xcxo+l58RoQ0++AM8gAHVaJQEMctiEJa2HJellju/OKl3k1lK3qqHIjGyz4mm1Rx9ArYznkrdwLdFwKOEbJWe/exI6dDnlb2+rJHAY//8Ww/Y4/Z5hb7940eE/7KL/5wQ0pN67QfJrUsCLyTpfMfI6TOcnMhe5VFVTN7S9GKzDiZspsJE7gvlOIfvpG52+Ke2WkyLaenEZKzYgkwO8UwURIthj39J+5DBYf6WMqXSK/pyPbAe4/QIDAQAB",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "js": [
+        "overlay.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "resources": [
+        "index.html"
+      ]
+    }
+  ],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "展开或收起 StarMate 网页助手"
+    }
+  }
 }
