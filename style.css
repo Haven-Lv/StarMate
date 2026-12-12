@@ -10,3 +10,11 @@ fieldset{padding:0;margin:0}fieldset button{display:inline-flex;margin:4px 4px 8
 .primary{background:var(--accent);color:var(--on);padding:10px 14px}.primary:hover{background:var(--accent);filter:brightness(.9)}
 footer{padding:8px 14px 14px}.composer{border:1px solid var(--line);background:var(--card);box-shadow:0 5px 20px #0019150a;border-radius:18px;padding:12px}.composer:focus-within{border-color:var(--accent)}.composer div{justify-content:space-between}.composer small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.composer button{padding:9px}textarea{resize:none;width:100%;outline:none!important}aside{padding:12px 16px;background:var(--wash);overflow-wrap:anywhere}table,pre{display:block;overflow:auto;background:var(--card);padding:6px}th,td{padding:5px;border:1px solid var(--line)}ul,ol{padding-left:22px}
 body{font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif}nav button:first-child{max-width:70%}.composer small{max-width:80%}article small{display:inline-block}article .repo small{margin-top:4px}.row:disabled{cursor:not-allowed}h2{font-size:17px}main{scrollbar-gutter:stable}button svg{flex-shrink:0}
+.thought{margin:7px 0 13px;padding:6px 12px;border-left:2px solid var(--accent);background:var(--card);border-radius:0 9px 9px 0;color:var(--muted);font-size:13px}
+.thought summary{cursor:pointer;font-weight:600;color:var(--accent);width:fit-content}
+.thought div{white-space:pre-wrap;max-height:24vh;overflow:auto;overscroll-behavior:contain;margin-top:6px}
+.live small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}
+.project{border-bottom:1px solid var(--line)}.project .repo{border:0}
+.site{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin:0 0 10px;overflow-wrap:anywhere}
+article a:not(.repo){text-underline-offset:3px;overflow-wrap:anywhere}
+article a svg{vertical-align:middle}

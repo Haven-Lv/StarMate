@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "StarMate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "在原生侧边栏搜索公开 GitHub Stars，与 AI 对话。",
   "permissions": [
     "sidePanel",

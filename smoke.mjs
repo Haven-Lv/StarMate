@@ -1,3 +1,4 @@
+import {createServer} from 'node:http'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const dir=process.cwd()+'/dist'
@@ -6,21 +7,26 @@ const p=await ctx.newPage()
 p.setDefaultTimeout(12000)
 p.on('console',m=>console.log(m.type(),m.text().slice(0,150)))
 p.on('pageerror',e=>console.log(e.message))
+let calls=0,live,body
+const server=createServer(async(req,res)=>{
+ if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type'});return res.end()}
+ let raw=''
+ for await(const chunk of req)raw+=chunk
+ body=JSON.parse(raw)
+ calls++
+ if(calls===1){
+  live=res
+  res.writeHead(200,{'Content-Type':'text/event-stream','Access-Control-Allow-Origin':'*'})
+  res.flushHeaders()
+ }else if(calls===2){res.writeHead(429);res.end()}
+ else{res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({choices:[{message:{content:'已恢复对话。'}}]}))}
+})
+await new Promise(resolve=>server.listen(3425,'127.0.0.1',resolve))
 try{
  const w=ctx.serviceWorkers()[0]||await ctx.waitForEvent('serviceworker')
  const id=new URL(w.url()).host
  await p.setViewportSize({width:360,height:740})
- await p.route('https://api.github.com/**',r=>r.fulfill({json:[{starred_at:'2026-01-01',repo:{id:1,full_name:'demo/alpha',language:'Go',stargazers_count:12}}]}))
- let calls=0
- await p.route('http://127.0.0.1:3425/**',r=>{
-   calls++
-   const body=r.request().postDataJSON()
-   assert.equal(body.stream,false)
-   assert.equal(body.tools,undefined)
-   assert.equal(body.max_tokens,8192)
-   if(calls===2)return r.fulfill({status:429,body:'limit'})
-   return r.fulfill({json:{choices:[{message:{content:calls===1?'**demo/alpha** 是一个 Go 项目。':'已恢复对话。'}}]}})
- })
+ await p.route('https://api.github.com/**',r=>r.fulfill({json:[{starred_at:'2026-01-01',repo:{id:1,full_name:'demo/alpha',homepage:'https://example.org/project',language:'Go',stargazers_count:12}}]}))
  p.on('dialog',d=>d.accept())
  await p.goto('chrome-extension://'+id+'/index.html')
  await p.getByPlaceholder('octocat').fill('demo')
@@ -32,7 +38,26 @@ try{
  assert.equal(calls,0)
  await p.locator('textarea').fill('分析我的项目')
  await p.locator('textarea').press('Enter')
+ await p.getByText('分析我的项目',{exact:true}).waitFor()
+ for(let i=0;!live&&i<100;i++)await new Promise(r=>setTimeout(r,50))
+ assert(live)
+ assert.equal(body.stream,true)
+ assert.equal(body.tools,undefined)
+ assert.equal(body.max_tokens,8192)
+ assert.equal(await p.locator('.site').getAttribute('href'),'https://example.org/project')
+ const send=delta=>live.write('data: '+JSON.stringify({choices:[{delta}]})+'\n\n')
+ send({reasoning_content:'核对项目语言'})
+ await p.getByText('核对项目语言').waitFor()
+ send({content:'**demo/alpha** 是一个 Go 项目。'})
  await p.getByText('是一个 Go 项目。',{exact:false}).waitFor()
+ assert.equal(await p.locator('article.live').count(),1)
+ send({content:'\n\n[项目主页](https://example.org/project) 和 https://example.com/docs'})
+ live.end('data: {"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"total_tokens":50}}\n\ndata: [DONE]\n\n')
+ await p.locator('article.live').waitFor({state:'detached'})
+ await p.locator('summary').click()
+ await p.getByText('核对项目语言').waitFor()
+ assert.equal(await p.getByText('项目主页',{exact:false}).getAttribute('target'),'_blank')
+ assert.equal(await p.locator('a[href="https://example.com/docs"]').count(),1)
  await p.reload()
  await p.getByText('是一个 Go 项目。',{exact:false}).waitFor()
  await p.mouse.move(1,1)
@@ -46,5 +71,6 @@ try{
  await p.locator('textarea').press('Enter')
  await p.getByText('已恢复对话。').waitFor()
  assert.equal(calls,3)
+ assert(!JSON.stringify(body).includes('核对项目语言'))
  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
-}finally{await p.screenshot({path:'end.png'});await ctx.close()}
+}finally{server.close();server.closeAllConnections();await p.screenshot({path:'end.png'});await ctx.close()}
