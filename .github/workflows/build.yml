@@ -30,3 +30,44 @@ jobs:
           path: |
             *.png
             package-lock.json
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release StarMate v1.1.0'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: StarMate
+          path: dist
+      - name: Validate and package the tested extension
+        run: |
+          set -euo pipefail
+          test "$(jq -r .version dist/manifest.json)" = "1.1.0"
+          test -s dist/index.html && test -s dist/worker.js && test -s dist/star.png
+          (cd dist && zip -qr ../StarMate-v1.1.0.zip .)
+          unzip -tq StarMate-v1.1.0.zip
+          sha256sum StarMate-v1.1.0.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          ## 对话体验更新
+          - 发送后立即显示你的问题，回答按到达顺序逐步显示。
+          - 自动模式优先 SSE，支持 Chat Completions 与 Responses API。可展开查看服务返回的思考内容或摘要。
+          - 仓库卡片新增项目主页，回答中的网页链接可在新标签页打开。
+          - 已显示部分正文时保留中断结果，避免自动重发。
+
+          ## 安装与升级
+          下载 **StarMate-v1.1.0.zip**，解压后在 Edge 或 Chrome 扩展管理页加载包含 manifest.json 的文件夹。升级请保留原目录与扩展 ID，替换文件后重新加载并同步一次公开 Stars。已选 JSON 的用户可在设置切换到「自动」或「SSE」。
+          NOTES
+      - name: Publish v1.1.0 and verify assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release create v1.1.0 StarMate-v1.1.0.zip SHA256SUMS.txt --target "$GITHUB_SHA" --title "StarMate v1.1.0 · 流式对话与项目链接" --notes-file notes.md
+          gh release view v1.1.0 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
+          gh release download v1.1.0 -p StarMate-v1.1.0.zip -D verify
+          (cd verify && sha256sum -c ../SHA256SUMS.txt)
